@@ -1,0 +1,24 @@
+[gd_scene load_steps=4 format=3 uid="uid://btkqnkonbagaq"]
+
+[ext_resource type="Script" uid="uid://2gykgho3xsln" path="res://Bullet.cs" id="1_v8qja"]
+[ext_resource type="Texture2D" uid="uid://bait1nkeygd6d" path="res://Assets/laserRed01.png" id="2_t4vbm"]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_2b2rl"]
+height = 50.0
+
+[node name="Bullet" type="Node2D"]
+script = ExtResource("1_v8qja")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+rotation = -1.5707964
+texture = ExtResource("2_t4vbm")
+
+[node name="Area2D" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 4
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D"]
+position = Vector2(-3, -12)
+shape = SubResource("CapsuleShape2D_2b2rl")
+
+[connection signal="body_entered" from="Area2D" to="." method="_on_Bullet_body_entered"]

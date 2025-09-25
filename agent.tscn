@@ -1,0 +1,34 @@
+[gd_scene load_steps=5 format=3 uid="uid://bg4xn4emamou2"]
+
+[ext_resource type="Script" uid="uid://dfu7ohvg0wkos" path="res://Agent.cs" id="1_dhb2b"]
+[ext_resource type="Texture2D" uid="uid://cby0ulrskiqiu" path="res://Assets/boid.png" id="1_jv27j"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_dhb2b"]
+radius = 47.010635
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_dhb2b"]
+radius = 48.0
+height = 96.0
+
+[node name="Agent" type="CharacterBody2D"]
+position = Vector2(1, 0)
+collision_layer = 4
+platform_floor_layers = 4294967041
+platform_wall_layers = 1
+script = ExtResource("1_dhb2b")
+TopSpeed = 300.0
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("1_jv27j")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(-7, 0)
+shape = SubResource("CircleShape2D_dhb2b")
+
+[node name="Area2D" type="Area2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D"]
+position = Vector2(-6, 0)
+shape = SubResource("CapsuleShape2D_dhb2b")
+
+[connection signal="body_entered" from="Area2D" to="." method="OnArea2DBodyEntered"]
