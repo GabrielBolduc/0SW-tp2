@@ -1,5 +1,6 @@
 using Godot;
 
+// Tentative rails mais annuler
 public partial class Rail : Node2D
 {
     [Export] public NodePath APath { get; set; } = "A";
@@ -34,7 +35,7 @@ public partial class Rail : Node2D
         _line.Points = new Vector2[] { _a.Position, _b.Position };
     }
 
-    public float GetY()     => _a != null ? _a.GlobalPosition.Y : GlobalPosition.Y;
-    public float GetXMin()  => Mathf.Min(_a.GlobalPosition.X, _b.GlobalPosition.X);
-    public float GetXMax()  => Mathf.Max(_a.GlobalPosition.X, _b.GlobalPosition.X);
+    public float GetY() => _a != null ? _a.GlobalPosition.Y : GlobalPosition.Y;
+    public float GetXMin() => Mathf.Min(_a.GlobalPosition.X, _b.GlobalPosition.X);
+    public float GetXMax() => Mathf.Max(_a.GlobalPosition.X, _b.GlobalPosition.X);
 }
