@@ -3,6 +3,7 @@ using System.Collections.Generic;
 
 public partial class Agent : CharacterBody2D
 {
+    // --- Paramètres de mouvement
     [Export] public float TopSpeed { get; set; } = 150f;
     [Export] public float TopSteer { get; set; } = 2f;
     [Export] public float Mass { get; set; } = 1f;
@@ -26,7 +27,6 @@ public partial class Agent : CharacterBody2D
 
     [Export] public bool UseCameraBounds { get; set; } = true;
     private Camera2D _cam;
-
     private Vector2 _vel = Vector2.Zero;
     private Vector2 _acc = Vector2.Zero;
     private readonly RandomNumberGenerator _rng = new();
@@ -41,7 +41,7 @@ public partial class Agent : CharacterBody2D
             _rng.RandfRange(-TopSpeed, TopSpeed)
         ).LimitLength(TopSpeed * 0.6f);
 
-        // Couleur aléatoire 
+        // Couleur aléatoire
         var sprite = GetNodeOrNull<Sprite2D>("Sprite2D");
         if (sprite != null)
         {
@@ -50,6 +50,7 @@ public partial class Agent : CharacterBody2D
                 : AgentColor;
         }
 
+        // Détection de collisions via Area2D 
         var area = GetNodeOrNull<Area2D>("Area2D");
         if (area != null)
             area.BodyEntered += OnArea2DBodyEntered;
@@ -59,7 +60,7 @@ public partial class Agent : CharacterBody2D
 
     public override void _Process(double delta)
     {
-        // Si la caméra change (cutscene, reload…), on la retrouve
+        // gestion cam toujours dispo
         if (_cam == null || !_cam.IsInsideTree())
             _cam = ResolveCamera();
     }
@@ -68,8 +69,8 @@ public partial class Agent : CharacterBody2D
     {
         float dt = (float)delta;
 
+        // Forces boids
         var neighbors = GetNeighbors();
-
         Vector2 sep   = Separation(neighbors) * WeightSeparation;
         Vector2 align = Alignment(neighbors)   * WeightAlignment;
         Vector2 coh   = Cohesion(neighbors)    * WeightCohesion;
@@ -81,6 +82,7 @@ public partial class Agent : CharacterBody2D
         if (_rng.Randf() < 0.01f)
             ApplyForce(Vector2.Up * TopSteer * 2f);
 
+        // Intégration vitesse / position
         _vel += (_acc / Mathf.Max(0.0001f, Mass)) * dt;
         _vel = _vel.LimitLength(TopSpeed);
 
@@ -88,17 +90,17 @@ public partial class Agent : CharacterBody2D
         MoveAndSlide();
         _acc = Vector2.Zero;
 
-        // Sol -> renvoyer vers le haut
+        // Rebond avec le sol
         ForceUpOnFloorHit();
 
-        // Bords caméra -> inverser direction comme pour sol/plafond
         ClampToCameraBounds();
 
+        // Orientation visuelle
         if (_vel.LengthSquared() > 0.0001f)
             Rotation = _vel.Angle();
     }
 
-    // Boids
+    // Logique Boids 
     private Vector2 Separation(List<Agent> others)
     {
         Vector2 steer = Vector2.Zero; int total = 0;
@@ -186,7 +188,7 @@ public partial class Agent : CharacterBody2D
 
     private void ApplyForce(Vector2 f) => _acc += f;
 
-    // - Sol : renvoi vers le haut 
+    // touche le sol 
     private void ForceUpOnFloorHit()
     {
         for (int i = 0; i < GetSlideCollisionCount(); i++)
@@ -219,9 +221,9 @@ public partial class Agent : CharacterBody2D
         }
     }
 
+    //Limites camera
     private void ClampToCameraBounds()
     {
-        // calcule le rect visible en MONDE (caméra active)
         Vector2 vp = GetViewportRect().Size;
         Vector2 center;
         Vector2 half;
@@ -233,6 +235,7 @@ public partial class Agent : CharacterBody2D
         }
         else
         {
+            // fallback : viewport brut
             center = vp * 0.5f;
             half   = vp * 0.5f;
         }
@@ -244,6 +247,7 @@ public partial class Agent : CharacterBody2D
 
         Vector2 p = GlobalPosition;
 
+        // GAUCHE/DROITE : inverser X
         if (p.X < left)
         {
             p.X = left;
@@ -255,6 +259,7 @@ public partial class Agent : CharacterBody2D
             if (_vel.X > 0f) _vel.X = -Mathf.Abs(_vel.X);  // vers la gauche
         }
 
+        // HAUT/BAS : inverser Y
         if (p.Y < top)
         {
             p.Y = top;
@@ -270,15 +275,16 @@ public partial class Agent : CharacterBody2D
         Velocity = _vel;
     }
 
+    // Camera
     private Camera2D ResolveCamera()
     {
-        // caméra active du viewport
         var vcam = GetViewport().GetCamera2D();
         if (vcam != null) return vcam;
 
         return GetTree().Root.FindChild("Camera2D", recursive: true, owned: false) as Camera2D;
     }
 
+    // Collisions : bullet / canon
     private void OnArea2DBodyEntered(Node2D body)
     {
         if (body.IsInGroup("bullets"))
@@ -292,6 +298,7 @@ public partial class Agent : CharacterBody2D
         }
     }
 
+    // Respawn 1-pour-1 à la mort 
     public override void _ExitTree()
     {
         var tree = GetTree();
@@ -299,6 +306,6 @@ public partial class Agent : CharacterBody2D
 
         var gm = GameManager.Instance;
         if (gm != null && GodotObject.IsInstanceValid(gm))
-            gm.CallDeferred("RespawnAgent"); // safe (différé)
+            gm.CallDeferred("RespawnAgent"); // safe
     }
 }

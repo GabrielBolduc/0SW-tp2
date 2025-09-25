@@ -31,7 +31,7 @@ public partial class Cannon : CharacterBody2D
 
     public override void _PhysicsProcess(double delta)
     {
-        // ---- Déplacement ----
+        // Mouvement
         int xInput = (Input.IsActionPressed("right") ? 1 : 0) - (Input.IsActionPressed("left") ? 1 : 0);
 
         float vx = Velocity.X;
@@ -51,7 +51,6 @@ public partial class Cannon : CharacterBody2D
         var (xmin, xmax) = GetVisibleXBounds();
         GlobalPosition = new Vector2(Mathf.Clamp(GlobalPosition.X, xmin, xmax), _startY);
 
-        // ---- Tir ----
         if (Input.IsActionJustPressed("shoot"))
             TryShoot();
     }
@@ -76,7 +75,7 @@ public partial class Cannon : CharacterBody2D
         }
     }
 
-    // Vérifie la limite avant de tirer
+    // Vérifie la limite
     private void TryShoot()
     {
         var bullets = GetTree().GetNodesInGroup("bullets");
@@ -91,9 +90,9 @@ public partial class Cannon : CharacterBody2D
         if (bullet_scene == null || _muzzle == null) return;
 
         var b = bullet_scene.Instantiate<Node2D>();
-        GetTree().CurrentScene.AddChild(b); // root de la scène (pas enfant du Cannon)
+        GetTree().CurrentScene.AddChild(b); // root de la scene
 
-        // Position muzzle
+        // position muzzle
         float rotUp = -Mathf.Pi * 0.5f;
         b.GlobalTransform = new Transform2D(rotUp, _muzzle.GlobalPosition);
 

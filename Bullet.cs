@@ -13,13 +13,12 @@ public partial class Bullet : Node2D
     {
         _area = GetNode<Area2D>(AreaPath);
         AddToGroup("bullets");
-        // Abonnement au signal BodyEntered
         _area.BodyEntered += OnBodyEntered;
     }
 
     public override void _PhysicsProcess(double delta)
     {
-        // avance vers l’avant (selon orientation donnée au spawn)
+        // avance vers l’avant
         GlobalPosition += GlobalTransform.X * Speed * (float)delta;
 
         // s’autodétruit après un temps

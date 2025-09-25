@@ -321,8 +321,6 @@ width = 5.0
 [node name="Game" type="Node2D" parent="."]
 script = ExtResource("3_cm0pq")
 AgentScene = ExtResource("4_cm0pq")
-MinAgents = 3
-MaxAgents = 5
 
 [node name="Mobs" type="Node2D" parent="Game"]
 

@@ -31,7 +31,6 @@ public partial class Rail : Node2D
     private void UpdateLine()
     {
         if (_a == null || _b == null || _line == null) return;
-        // Points en LOCAL car Line2D est enfant de Rail
         _line.Points = new Vector2[] { _a.Position, _b.Position };
     }
 
